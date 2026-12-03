@@ -15,8 +15,9 @@
 > See [OH49E_EVALUATION.md](OH49E_EVALUATION.md). Selection is not qualification.
 
 > **2026-11-04 owner decision:** use **Gateron KS-20 White**, retain the existing
-> **REF5025 / ADS7953 Range 1 (0–2.5 V)**, and copy Fluxpad V2 sensing geometry
-> and PCB thickness (upstream **1.0 mm**; saved Keyboard12 is **1.6 mm**).
+> **REF5025 / ADS7953 Range 1 (0–2.5 V)**, and copy Fluxpad V2 in-plane sensor
+> geometry. On 2026-12-03 the owner retained Keyboard12's nominal **1.6 mm**
+> PCB for stiffness; the Fluxpad V2 reference is **1.0 mm**.
 > See [SWITCH_RANGE_DECISION.md](SWITCH_RANGE_DECISION.md). Prototype validation
 > and other electrical/mechanical reviews remain open; no KiCad changes applied.
 
@@ -198,8 +199,9 @@ with the completed 12-key prototype before finalizing its values.
 
 - Use **Gateron KS-20 White** magnetic switches for all 60 analog keys,
   with Cherry-MX-compatible stems. Follow the official engineering specification
-  and reproduce Fluxpad V2 local sensor geometry with a **1.0 mm PCB**; the
-  saved Keyboard12 PCB is still 1.6 mm and its placed sensor geometry differs.
+  and reproduce Fluxpad V2 in-plane sensor geometry on the nominal **1.6 mm**
+  PCB. Verify the magnet-to-sensor gap at this thickness; the saved sensor
+  footprint geometry still differs from the reference.
 - Use **DSA-profile, Cherry-MX-stem keycaps**. The Fluxpad source includes the
   [reference CAD model](https://github.com/sssata/fluxpad/blob/8b2e752136033a81b9da01566e2e36ccafb966d6/CAD/DSA_Keycap_CherryMX.step).
 - Use the switch's built-in magnet; verify its alignment, polarity and clearance
@@ -350,10 +352,10 @@ and extend the note map; no MCU change required.
 
 ## 9. Open items / decisions pending
 
-- **Next pre-routing task:** restore PCB Editor transport and review coordinated
-  net/geometry migration using the remapped OH49E-S footprint. Resolve keepout
-  coverage, assembly mapping/orientation and the approved 1.0 mm physical stackup
-  through supported tools. See `OH49E_FOOTPRINT_MIGRATION.md`.
+- **Next pre-routing task:** review keepout coverage, assembly orientation and
+  the nominal 1.6 mm fabrication stackup. The OH49E-S footprint migration is
+  installed; native readback verified back-side placement and pin mapping.
+  See `TODO.md`.
   The owner selected ADS7953 / REF5025,
   Range 1; full theoretical sensor coverage is not guaranteed, but actual switch
   clipping is unmeasured. Prototype range margin, acquisition, power,

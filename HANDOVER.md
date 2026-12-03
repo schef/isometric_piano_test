@@ -1,5 +1,19 @@
 # PCB project handover
 
+## Current decision — 2026-12-03
+
+Keep Keyboard12 at **1.6 mm nominal PCB thickness** for stiffness. This
+supersedes the 1.0 mm Keyboard12 target below; the Fluxpad V2 reference itself
+is still 1.0 mm. Keep the approved KS-20 White / OH49E-S / ADS7953 Range 1
+design and review the in-plane sensor footprint migration. Validate the
+magnet-to-sensor gap, output over travel and flex on the supported 1.6 mm
+assembly; the measurements on the 1.0 mm reference do not qualify it.
+
+U3–U14 are now migrated on the saved PCB. Headless KiCad readback verified all
+46 net endpoint sets, back-side pad positions, and preserved mounting holes.
+See the 2026-12-03 log in `TODO.md` for the remaining DRC and assembly work.
+Use **KiCad MCP Pro** for current work.
+
 ## Current decision — 2026-11-04
 
 ### Resume next session — cleanup before PCB migration
@@ -207,7 +221,7 @@ The working tree already contained user changes to `Keyboard12.kicad_pro`, lock-
 removals, and a new backup archive before this reorganization. Leave these intact.
 Do not substitute a backup for the active project without the owner's direction.
 
-Use Konnect MCP tools for all KiCad source modifications. Do not text-edit or
+Use KiCad MCP Pro tools for KiCad source modifications. Do not text-edit or
 relocate design/library files as part of documentation cleanup; paths and project
 references may depend on the existing directory structure.
 

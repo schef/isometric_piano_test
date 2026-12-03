@@ -1,6 +1,6 @@
 # Hardware progress tracker
 
-Last updated: **2026-11-04**.
+Last updated: **2026-12-03**.
 
 Read `HANDOVER.md` first, then this checklist at the start of each hardware
 session. Update checkboxes and the session log when work is completed; include
@@ -8,6 +8,11 @@ evidence or paths to review results. Mark a task complete only when verified,
 not merely proposed. Keep design decisions distinct from prototype validation.
 
 ## Approved decisions
+
+**2026-12-03 owner decision:** retain **1.6 mm nominal Keyboard12 PCB thickness**
+for stiffness. The prior 1.0 mm target is superseded; 1.0 mm remains the
+measured Fluxpad V2 reference. Recheck the magnet-to-sensor gap and output
+range on the 1.6 mm assembly.
 
 **Latest owner decision, 2026-11-04:** select **OH49E-S / C85573** for the main
 board following the preliminary evaluation in `OH49E_EVALUATION.md`. This
@@ -65,8 +70,8 @@ is linked there and in `PCB_DESIGN.md` and `HANDOVER.md`.
   resolution remains open. See `OH49E_EVALUATION.md`.
 - [ ] Verify sensor pin-to-pad mapping, orientation and PCB side against the approved part's
   datasheet and the physical reference.
-- [ ] Verify switch seating, mounting height, magnet alignment, full travel and
-  sensor/package clearance with a 1.0 mm PCB.
+- [ ] Verify switch seating, mounting height, magnet alignment, full travel,
+  sensor/package clearance and flex with the supported 1.6 mm PCB.
 - [ ] Reconcile measured falling voltage with the KS-20 specification's magnetic
   polarity/field information using the actual sensor geometry and verified
   measurement point. Do not treat the illustrative thickness extrapolation as
@@ -74,7 +79,7 @@ is linked there and in `PCB_DESIGN.md` and `HANDOVER.md`.
 
 ## 2. Apply approved KiCad changes
 
-**Use Konnect MCP only for KiCad source modifications.** Preserve unrelated
+**Use KiCad MCP Pro for KiCad source modifications.** Preserve unrelated
 user work. Switch/sensor schematic updates and library pin/geometry mapping are
 implemented. PCB geometry, physical stackup and assembly validation remain pending.
 
@@ -89,9 +94,11 @@ implemented. PCB geometry, physical stackup and assembly validation remain pendi
 - [ ] Review inner-copper keepout coverage on the saved four-layer board,
   inherited library-default property metadata and physical assembly origin/
   orientation; geometric correspondence is not production qualification.
-- [ ] Restore PCB Editor transport, review coordinated net reassignment and
-  footprint replacement/refresh, then verify all sensor pads before saving.
-  A blind library refresh would preserve the wrong legacy pin-number/net map.
+- [x] Verify live PCB Editor transport for the current session by targeting the
+  editor's own socket. See the 2026-12-03 session log.
+- [x] Apply coordinated footprint replacement and output-net name updates.
+  Verified all sensor pads and preserved 1 VCC / 2 VOUT / 3 GND pad roles.
+  See the 2026-12-03 session log.
 - [x] Resolve Konnect serialization artifacts before schematic sign-off: twelve
   identical OH49E-S embedded definitions and tab-only blank lines. Native ERC,
   netlist comparison and rendering pass; library-refresh dry run offers no change.
@@ -130,8 +137,8 @@ Board Setup or a supported Konnect writer. Project configuration still records
 an older 1.6 mm four-layer candidate; it does not supersede the approved 1.0 mm
 target and must be reconciled, not silently treated as the new stackup.
 
-- [ ] Change saved Keyboard12 PCB thickness from 1.6 mm to 1.0 mm and review
-  the resulting stackup/fabrication settings.
+- [ ] Review the retained nominal 1.6 mm physical stackup and reconcile the
+  detailed layer thicknesses with the fabrication stackup.
 - [ ] Correct the local switch/sensor arrangement as established by section 1.
 - [ ] Update relevant component sourcing fields after verifying identities and
   approval. Retained ADC sourcing choice: ADS7953SDBTR / C701670; recheck stock.
@@ -150,6 +157,9 @@ target and must be reconciled, not silently treated as the new stackup.
   distributed decoupling.
 - [ ] Finalize connector population, pinout, current rating, ground returns,
   cable lengths and shared-SPI signal integrity.
+  Owner confirmed that both connector pairs stay, with J1/J2 intentionally
+  reaching the routed edge. Confirm edge-contact fabrication and the mating
+  cable housings before releasing the board.
 - [ ] Review five chip-select selection jumpers, local CS pull-up and defined
   deselection during master reset/disconnection.
 - [ ] Validate ADS7953 input settling, reference circuitry and RC-filter loading.
@@ -187,6 +197,75 @@ handover** unless explicitly requested. The existing Fluxpad example is not the
 main 60-key controller implementation.
 
 ## Session log
+
+### 2026-12-03
+
+- Opened Keyboard12 in PCB Editor and directed the KiCad MCP Pro 4.26.1 server
+  at that process's socket through a local OpenCode configuration. Verified one
+  open PCB and live readback of footprints and stackup. The socket is specific
+  to the running editor; retarget the local override if the editor is restarted.
+  No PCB synchronization or design change was applied.
+- Retargeted Konnect 0.13.0 to the same editor and confirmed live readback of
+  all twelve sensors: pad 1 +3.3V, pad 2 its existing output net, pad 3 GND,
+  and two 1.75 mm NPTH anchors per footprint. Both dry runs refused U3–U14:
+  schematic sync reports `footprint_id_changed` (Tang → Keyboard12_OH49E);
+  library refresh reports `unsupported_library_footprint` for `sheetname`.
+  Neither produced applicable changes. The replacement review should check
+  board-side offsets relative to the existing key centers: pad 1 (−0.95,
+  −0.7375), pad 2 (+0.95, −0.7375), pad 3 (0, +1.1375) mm at the current
+  orientation. Preserve the anchors, board-only footprints and existing routing.
+- Owner retained nominal 1.6 mm. Konnect reads four copper layers and computes
+  1.654 mm from the current detailed stackup; reconcile that with the
+  fabricator's nominal 1.6 mm stack before release. The board has three M3
+  mounting holes, with roughly 57 mm between two along its wide leg. Verify
+  deflection and sensor output with the final support geometry.
+- Owner selected KiCad MCP Pro exclusively for further work. Its file-based
+  sync refused the scratch-copy attempt while the live board was open.
+  Inspection of the installed replacement code showed it uses the library
+  side (F.Cu) and carries over position and angle but not the existing side
+  (B.Cu). Do not apply that replacement to the live board as-is.
+- At the owner's request, tested the migration headlessly on a scratch copy
+  using KiCad 10.0.8's native PCB Python API. On reloading the saved candidate,
+  all 46 schematic net endpoint sets matched. U3–U14 retained their side,
+  position, orientation, anchor holes, footprint and pad UUIDs, and schematic
+  links. The 12 output nets were renamed from `OUT` to `VOUT`; all unrelated
+  serialized blocks were unchanged after accounting for those net names.
+  Native schematic parity now reports only five findings from the three
+  board-only `REF**` mounting holes (three extra and two duplicate). DRC
+  reports 278 other violations and 176 unconnected items. The checked-in PCB
+  was left unchanged during the scratch test.
+- After PCB Editor closed, verified that the PCB, schematic, rules, project
+  configuration and libraries still matched the tested inputs. Installed the
+  verified candidate and repeated native DRC with schematic parity on the
+  project PCB; counts match the scratch result. Installed PCB SHA-256:
+  `12215816b43c9b76e862beda48cd8eda0b0405d304ea62a6289282e924389b20`.
+- Prepared connector and silkscreen cleanup headlessly on a scratch copy.
+  J1/J2 and J3 stay in place; J4 moves to 3.75 mm row spacing, with small
+  moves to C1/C2 and U1 for clearance. Renamed the three board-only holes
+  H1–H3 and hid their printed references. Scratch DRC reports zero silkscreen
+  clearance or text-size findings and zero schematic parity findings.
+  The 20 intentional J1/J2 edge-clearance findings remain visible pending
+  fabrication review. After the owner closed PCB Editor, installed the
+  verified candidate. Native DRC on the installed PCB confirmed zero
+  silkscreen clearance or text-size findings and zero schematic parity
+  findings. The mounting-hole courtyard overlaps and cable housing fit
+  remain mechanical review items.
+- Centered the U3–U14 back-silkscreen references above their Hall sensor
+  markings and aligned C8–C31 below their respective bodies, outside the
+  switch outlines in the combined view. Rotated U1's reference to read
+  upright from the back and removed its duplicate pin-1 marks. Verified
+  the plotted back silkscreen and repeated native DRC: zero silkscreen
+  clearance or text-size findings and zero schematic parity findings.
+- Moved the U3–U14 labels fully above their octagonal keepouts (verified
+  label bounds against each keepout). Moved R1–R12 references below their
+  resistors to match the capacitor labeling; R6 stays with its separately
+  placed resistor. Native DRC still reports zero silkscreen clearance,
+  text-size, or schematic parity findings on the verified candidate.
+- Centered J1/J2 labels above their respective edge-contact rows. Aligned
+  C3/C5 with C1 and C6 with C4. Moved U2 by 1.35 mm to clear the label
+  column; check its supply/reference routing during placement review.
+  The connector and capacitor pads stayed in place. The installed board
+  still has zero silkscreen clearance, text-size, or schematic parity findings.
 
 ### 2026-11-04
 

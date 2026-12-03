@@ -11,8 +11,8 @@
 > No fabrication approval implied.
 
 > **Current hardware decision (2026-11-04):** Gateron KS-20 White switches,
-> existing 2.5 V ADC reference / Range 1, and Fluxpad V2 sensing geometry and
-> PCB thickness. See [SWITCH_RANGE_DECISION.md](SWITCH_RANGE_DECISION.md).
+> existing 2.5 V ADC reference / Range 1, and Fluxpad V2 in-plane sensor geometry.
+> On 2026-12-03 the owner retained Keyboard12's nominal **1.6 mm** PCB for stiffness.
 > No KiCad change or fabrication approval has been made.
 
 > **Sensor finding:** Fluxpad V2 assembly fields specify **OH49E-S / C85573**
@@ -50,10 +50,10 @@ not a claim that the hardware or SPI implementation has been validated.
 **Start the hardware handover with [HANDOVER.md](HANDOVER.md).** The current KiCad
 project is `ECAD/Keyboard12/Keyboard12/Keyboard12.kicad_pro`.
 
-**Current next task:** restore Konnect's PCB Editor connection and review a
-coordinated PCB net/geometry update using the remapped footprint. Resolve the
-remaining keepout, assembly and physical-stackup checks through supported tools.
-The thickness target remains 1.0 mm. The owner selected ADS7953 / REF5025, Range 1 (0–2.5 V);
+**Current next task:** review the keepout, assembly, and fabrication stackup
+before routing. U3–U14 have been migrated on the PCB, and native readback
+verified all 46 net endpoint sets. See [TODO.md](TODO.md).
+The owner selected ADS7953 / REF5025, Range 1 (0–2.5 V);
 prototype range margin, ADC settling and other electrical/mechanical checks remain
 open (see [TODO.md](TODO.md) and [SWITCH_RANGE_DECISION.md](SWITCH_RANGE_DECISION.md)).
 The saved DRV5056 design's full theoretical output exceeds this ADC range, but

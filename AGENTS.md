@@ -22,6 +22,16 @@ validation and retaining references to evidence.
 
 ## Main project priorities
 
+**2026-12-03 owner decision:** retain the nominal **1.6 mm Keyboard12 PCB**
+for stiffness, superseding the earlier 1.0 mm target. Fluxpad V2 remains the
+in-plane geometry reference; revalidate magnet-to-sensor gap, travel, output
+range and flex on Keyboard12's thicker assembly.
+
+**2026-12-03 PCB checkpoint:** U3–U14 are migrated and verified on the saved
+board. The previous unsynchronized-board checkpoint below is historical.
+Review the inner-layer keepout, assembly orientation and fabrication stackup,
+and resolve the pre-routing electrical checks in `TODO.md`.
+
 **Latest 2026-11-04 owner approval supersedes pending sensor reconfirmation below:**
 select **OH49E-S / C85573** as the main-board sensor following
 `OH49E_EVALUATION.md`. **Latest numbering correction:** owner selected EasyEDA
@@ -40,9 +50,8 @@ Review inner-layer keepout coverage, library-default metadata, assembly origin,
 1.0 mm physical stackup and serialization cleanup before sign-off.
 Recalculate sensor-dependent power and range checks. No
 prototype qualification or fabrication approval is implied by this schematic
-migration. Require a reviewed PCB-update plan and verified pad readback; current
-PCB-update dry run is blocked by project-manager transport. Use Konnect for
-all design-source modifications.
+migration. Require a reviewed PCB-update plan and verified pad readback. Use
+KiCad MCP Pro for current design work.
 
 **2026-11-04 owner decision supersedes the older pending-range/Lekker text:**
 use Gateron KS-20 White, retain ADS7953 / REF5025 2.5 V Range 1, and reproduce
@@ -121,5 +130,5 @@ example. The root CMake build retains its original `build/fluxpad_midi.uf2` outp
 - Keep firmware on the official Pico SDK/CMake stack, not Arduino or PlatformIO.
 - Keep RP2040 example configuration separate from future Pico 2 firmware.
 - Clearly distinguish planned behavior from measured/implemented behavior.
-- Modify KiCad design sources only through Konnect MCP tools, never text edits.
+- Modify KiCad design sources through KiCad MCP Pro tools, never text edits.
 - Preserve existing hardware files and unrelated user changes.
