@@ -1,6 +1,6 @@
 # Hardware progress tracker
 
-Last updated: **2026-12-03**.
+Last updated: **2026-12-11**.
 
 Read `HANDOVER.md` first, then this checklist at the start of each hardware
 session. Update checkboxes and the session log when work is completed; include
@@ -14,6 +14,16 @@ for stiffness. The prior 1.0 mm target is superseded; 1.0 mm remains the
 measured Fluxpad V2 reference. Recheck the magnet-to-sensor gap and output
 range on the 1.6 mm assembly.
 
+**2026-12-11 layer preference:** try **two copper layers at 1.6 mm nominal**
+first, with four layers as the fallback. The active PCB is now the two-layer
+candidate; the four-layer baseline is in commit `7d3e222`. The saved design has
+no routed tracks, vias or board-level copper pours.
+
+**2026-12-11 mounting decision:** retain Ø3.2 mm non-plated PCB holes at H1–H3
+for M3 screws with Ø5.5 mm countersunk heads. The owner accepts an estimated
+1.5 mm head projection above the plate against the roughly 2 mm reference
+gap. Verify projection with the head seated in the actual plate.
+
 **Latest owner decision, 2026-11-04:** select **OH49E-S / C85573** for the main
 board following the preliminary evaluation in `OH49E_EVALUATION.md`. This
 supersedes earlier DRV5056 retention and pending-reconfirmation guidance.
@@ -22,8 +32,8 @@ Electrical/mechanical qualification and fabrication approval remain open.
 **Latest implementation:** schematic U3–U14 use `Keyboard12:OH49E-S_EasyEDA`
 with **1 VCC / 2 VOUT / 3 GND**, per the latest owner correction,
 and the remapped project-local combined footprint via the `Keyboard12_OH49E`
-alias. PCB remains legacy/unsynchronized. See `OH49E_FOOTPRINT_MIGRATION.md`
-for retained geometry/ERC/netlist evidence and remaining layout/tooling gates.
+alias. U3–U14 were migrated on the saved PCB on 2026-12-03. See the session log
+below for the verified board readback and `HANDOVER.md` for the routing trial.
 
 **Latest investigation:** `ONLINE_PARTS_INVESTIGATION.md` identifies an exact
 pad-geometry match in stock KiCad `Package_TO_SOT_SMD:SOT-23`, and a separate
@@ -44,7 +54,7 @@ swap based on superseded native-numbering guidance.
 - [x] Retain ADS7953 with REF5025, Range 1 (0–2.5 V).
 - [x] Choose Fluxpad V2 local switch/sensor geometry as the reference.
 - [x] Confirm Fluxpad PCB thickness: upstream specifies 1.0 mm and owner
-  physically measured 1.0 mm. Target Keyboard12 thickness is 1.0 mm.
+  physically measured 1.0 mm. The Keyboard12 target is 1.6 mm.
 - [x] Record preliminary Fluxpad measurement: approximately 1.48 V released
   and 0.87 V fully pressed for one key. Preliminary reported readings stayed
   below 2.5 V; these characterize the reference unit, not a qualified worst-case range.
@@ -91,8 +101,8 @@ implemented. PCB geometry, physical stackup and assembly validation remain pendi
   side-aware reference geometry, preserving NPTH holes and existing keepout;
   assign to all twelve sensors through `Keyboard12_OH49E`. Evidence:
   `OH49E_FOOTPRINT_MIGRATION.md`, reference-transform and 46-net checks, clean ERC.
-- [ ] Review inner-copper keepout coverage on the saved four-layer board,
-  inherited library-default property metadata and physical assembly origin/
+- [ ] Review inner-copper keepout coverage if the four-layer fallback is used.
+  Verify inherited library-default property metadata and physical assembly origin/
   orientation; geometric correspondence is not production qualification.
 - [x] Verify live PCB Editor transport for the current session by targeting the
   editor's own socket. See the 2026-12-03 session log.
@@ -137,8 +147,8 @@ Board Setup or a supported Konnect writer. Project configuration still records
 an older 1.6 mm four-layer candidate; it does not supersede the approved 1.0 mm
 target and must be reconciled, not silently treated as the new stackup.
 
-- [ ] Review the retained nominal 1.6 mm physical stackup and reconcile the
-  detailed layer thicknesses with the fabrication stackup.
+- [ ] Review the selected copper layer count and match the detailed layer
+  thicknesses to the fabricator's nominal 1.6 mm stackup.
 - [ ] Correct the local switch/sensor arrangement as established by section 1.
 - [ ] Update relevant component sourcing fields after verifying identities and
   approval. Retained ADC sourcing choice: ADS7953SDBTR / C701670; recheck stock.
@@ -159,14 +169,18 @@ target and must be reconciled, not silently treated as the new stackup.
   cable lengths and shared-SPI signal integrity.
   Owner confirmed that both connector pairs stay, with J1/J2 intentionally
   reaching the routed edge. Confirm edge-contact fabrication and the mating
-  cable housings before releasing the board.
+  cable housings before releasing the board. A J3/J4 prototype cable candidate
+  and provisional lengths are documented in `PCB_DESIGN.md` §3.6; check fit,
+  far-end rail voltage and SPI integrity on the assembled chain.
 - [ ] Review five chip-select selection jumpers, local CS pull-up and defined
   deselection during master reset/disconnection.
 - [ ] Validate ADS7953 input settling, reference circuitry and RC-filter loading.
 - [ ] Establish ADS7953 frame/pipeline/CS timing and five-board scan budget for
   60 keys at the provisional 4 kHz/key target. Do not assume eightfold averaging
   fits the shared bus.
-- [ ] Correct and verify Pico 2 hardware SPI pin assignments against datasheets.
+- [x] Correct and verify the proposed Pico 2 hardware SPI pin assignments:
+  SPI0 GP16 RX, GP18 SCLK, GP19 TX; GP3–GP7 for GPIO chip-selects.
+  Source links in `PCB_DESIGN.md` §4.2. Carrier implementation remains open.
 - [ ] Establish master-carrier project status; review USB-C/test-pad access,
   ESD, power circuitry and mechanical fit. A separate carrier project has not
   been found in the inspected repository inventory.
@@ -175,10 +189,21 @@ target and must be reconciled, not silently treated as the new stackup.
 
 - [ ] Confirm board outline, key spacing, mounting holes, keycap clearance and
   inter-board mechanical arrangement.
+- [ ] Check the actual M3 countersunk screw seated in the Keyboard12 plate at
+  H1–H3. Verify plate-to-PCB hole alignment and clearance to the switch housings
+  and keycaps over full travel, including keycap side play. Check H1 with the
+  neighboring assembly in place if applicable. Retain the existing Ø3.2 mm
+  non-plated PCB holes for the M3 fit check; the countersunk seat is in the plate.
 - [ ] Validate custom symbols/footprints, pin numbering, assembly orientation,
   placement origins and project-library portability.
 - [ ] Complete placement, decoupling/reference layout and routing after the
   relevant electrical/mechanical checks are resolved.
+- [ ] Trial-route a two-layer candidate under the project fabrication rules.
+  Verify U1 fan-out, all 12 analog channels, reference and bypass returns,
+  shared SPI and 3.3 V distribution. Check that the ground pour stays
+  connected and provides short return paths around the switch keepouts and
+  that DRC and connectivity pass. Use the four-layer fallback if these
+  cannot be achieved on two layers.
 - [ ] Run and retain final ERC/DRC results; resolve or justify findings.
 - [ ] Recheck BOM identities, live stock, assembly eligibility and pricing.
 - [ ] Obtain explicit owner review/approval before generating fabrication and
@@ -197,6 +222,44 @@ handover** unless explicitly requested. The existing Fluxpad example is not the
 main 60-key controller implementation.
 
 ## Session log
+
+### 2026-12-11
+
+- Owner accepted the mounting approach for the design and deferred physical
+  fit, key travel and range checks to the fabricated prototype. No existing
+  cable hardware needs to be reused. Proposed a 2.54 mm J3/J4 prototype harness
+  and verified the revised Pico 2 SPI0 pin map in `PCB_DESIGN.md`.
+- Owner saved the two-layer stackup in PCB Editor. Verified the live KiCad
+  readback and saved PCB: F.Cu/B.Cu only, 1.510 mm FR4 core and 1.600 mm total
+  stackup. The PCB diff is limited to the stackup and an empty native
+  `zone_defaults` entry. All 12 switch keepouts and the component placements
+  are unchanged. Trial routing and fabricator stackup review remain open.
+- Checked all 12 saved Hall footprint rule areas: the rule blocks copper pours
+  and vias on F.Cu/B.Cu and allows tracks and pads. Both inner copper layers are
+  omitted; the pinned Fluxpad uses all copper layers for that rule. The
+  [illustrated stackup and keepout review](ECAD/reviews/2026-12-11-keyboard12-stackup-and-keepouts.pdf)
+  documents the comparison and proposes adding the inner layers, subject to
+  checking plane continuity. No KiCad rules or layer thicknesses were changed.
+- Owner measured about 2 mm between the Fluxpad mounting plate and the fully
+  pressed keycap using an SD card. The reference plate is 1.4 mm and the PCB
+  beneath it is 1.0 mm. The owner reported about 4 × 4 mm between four mounted
+  switches; their Ø5.5 mm countersunk M3 head just fits in that test arrangement,
+  while the domed head is too tall. The photo and gap check do not verify
+  clearance with the screw seated and the surrounding keycaps installed. The
+  owner reports a 2.0 mm head height; the 1.5 mm installed projection is an
+  estimate, giving roughly 0.5 mm nominal vertical clearance if confirmed.
+- Verified that the [pinned Fluxpad PCB][fluxpad-pcb] uses Ø2.2 mm non-plated
+  mounting holes for M2 and that the [reference plate DXF][fluxpad-plate]
+  shows Ø2.2 mm round holes. Keyboard12 H1–H3 are Ø3.2 mm non-plated holes.
+  From the saved PCB coordinates, H2 and H3 are each centered between four
+  switch centers on 19.05 mm pitch; H1 is next to two switch centers on this
+  board. The pinned Fluxpad uses 19.00 mm nominal switch pitch, with its PCB
+  mounting holes in different positions. The Keyboard12 pitch is 0.05 mm wider
+  on each axis, so pitch alone does not reduce head clearance. Keep the existing
+  switch footprint without a center opening.
+
+[fluxpad-pcb]: https://github.com/sssata/fluxpad/blob/8b2e752136033a81b9da01566e2e36ccafb966d6/ECAD/FluxpadKicad/Fluxpad.kicad_pcb
+[fluxpad-plate]: https://github.com/sssata/fluxpad/blob/8b2e752136033a81b9da01566e2e36ccafb966d6/CAD/EE%20Export/302_PLATE.DXF
 
 ### 2026-12-03
 

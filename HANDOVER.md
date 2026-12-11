@@ -1,5 +1,49 @@
 # PCB project handover
 
+## Start here — two-layer routing trial, 2026-12-11
+
+Open `ECAD/Keyboard12/Keyboard12/Keyboard12.kicad_pro`. The saved board is now
+**two copper layers, 1.600 mm total in KiCad**, with a 1.510 mm FR4 core. The
+four-layer baseline is commit `7d3e222`; fall back to it if two-layer routing
+cannot preserve usable ground returns or meet the board rules. The two-layer
+board has no routed tracks, vias or board-level copper pours yet. The existing
+12 switch keepouts cover both copper layers and block pours and vias while
+allowing tracks and pads. No inner-layer rule change is needed for this trial.
+
+1. **Finish the pre-routing electrical checks.** Keep the ADS7953 / REF5025 in
+   2.5 V Range 1. Review the saved ADC/reference circuit and the desk check in
+   `SCHEMATIC_REVIEW.md`; retain 100 Ω / 1 µF for the layout trial. Decide how
+   to provide a defined inactive `ADC_CS` at reset/disconnect (the schematic
+   has no local pull-up). Complete the five-board power and voltage-drop budget
+   and confirm the SPI frame/pipeline timing. `PCB_DESIGN.md` has the verified
+   Pico 2 SPI0 pin map and proposed J3/J4 prototype harness. Both connector
+   pairs stay; J1/J2 are intentional edge contacts and their mating hardware
+   and fabrication process are still open.
+2. **Place for function first.** Put C4 (10 µF) directly at U1 REFP/REFM,
+   keep U1 supply bypass loops short, and put C5/C6/C7 by U2's input, output
+   and TRIM/NR pins respectively. Align the remaining passives where that
+   preserves short connections and adequate clearances. No U1/U2 placement
+   changes have been applied in this checkpoint.
+3. **Trial-route U1 first.** Prove fan-out for all 12 Hall channels and the
+   SPI, reference, 3.3 V and ground nets. Fill the ground pour and inspect
+   continuity around the switch keepouts and return paths near the ADC and
+   SPI. Run native DRC with schematic parity. Use the existing project rules
+   rather than loosening them to force a two-layer layout.
+4. **Keep the physical checks for the prototype.** H1–H3 retain Ø3.2 mm
+   non-plated holes for M3 screws with Ø5.5 mm countersunk heads. Verify seated
+   head clearance, full key travel, Hall voltage range and first-sample ADC
+   settling on the 1.6 mm assembly; the 1.0 mm Fluxpad does not qualify it.
+
+**KiCad 10.0.8 baseline on the saved board:** native DRC found 176 unconnected
+items (pre-routing) and zero schematic parity issues. The 36 other findings
+are 20 intentional J1/J2 copper-to-edge findings pending fabrication review,
+10 H1–H3/switch courtyard overlaps to check mechanically, and six library
+footprint differences (J1–J4, U1 and U2) to review before any library refresh.
+Native ERC found two warnings (local/global label names GND and +3.3V) and
+zero errors. The MCP reference-list check counts the three board-only mounting
+holes as absent from the schematic; native schematic parity is the useful
+comparison here. Use KiCad MCP Pro for current design work.
+
 ## Current decision — 2026-12-03
 
 Keep Keyboard12 at **1.6 mm nominal PCB thickness** for stiffness. This
@@ -89,8 +133,8 @@ only; building or flashing it is not part of this handover.
 ## Where to start
 
 Read [TODO.md](TODO.md) for the current cross-session checklist and update it
-as work is verified. The next task is restoring PCB Editor transport and
-reviewing coordinated net/geometry migration; see `OH49E_FOOTPRINT_MIGRATION.md`.
+as work is verified. Follow the two-layer routing trial at the top of this
+handover. The PCB transport and sensor migration notes below are historical.
 
 Open **`ECAD/Keyboard12/Keyboard12/Keyboard12.kicad_pro`** in KiCad.
 

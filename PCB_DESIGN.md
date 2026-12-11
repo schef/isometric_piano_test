@@ -220,6 +220,15 @@ with the completed 12-key prototype before finalizing its values.
   CS0–CS4. J1/J2 are custom SMD chain connectors; J3/J4 are alternative 1×10
   headers. Final connector type, population, current rating and cable layout
   remain open; an eight-conductor shared-chain recommendation is obsolete.
+- **Prototype cable candidate:** use the J3/J4 2.54 mm male headers with
+  Pololu [#1909](https://www.pololu.com/product/1909) 1×10 housings and
+  26 AWG female-to-female ribbon: [#4572](https://www.pololu.com/product/4572)
+  (75 mm) between adjacent key boards and [#4575](https://www.pololu.com/product/4575)
+  (150 mm) from the master to the first board, if the mechanical layout allows.
+  Wire pin 1 to pin 1 and verify continuity and orientation before power.
+  The housings are unkeyed. This is a bench candidate for J3/J4, not a mating
+  connector for the custom J1/J2 edge contacts. Confirm contact capacity,
+  far-end rail voltage and SPI integrity on the assembled chain.
 
 ## 4. Master carrier board (hand-assembled by user, qty 1 used)
 
@@ -244,15 +253,18 @@ the key boards, calibration, SPI scan timing, and mechanical layout are proven.
 
 ### 4.2 Pico 2 pin map
 
-**Proposed hardware SPI0 mapping, not implemented or validated on a carrier.**
-The earlier GPIO0=SCLK / GPIO1=MOSI / GPIO2=MISO assignment was incorrect.
-Verify this proposal against the Pico 2 / RP2350 datasheets before schematic use.
+**Proposed hardware SPI0 mapping, verified against the
+[Pico 2 board definition](https://github.com/raspberrypi/pico-sdk/blob/master/src/boards/include/boards/pico2.h)
+and [official pinout](https://pip-assets.raspberrypi.com/categories/1005-raspberry-pi-pico-2/documents/RP-008301-DS-1-Pico-2-Pinout.pdf),
+not implemented on a carrier.** Use the default SPI0 data and clock pins.
+GP1 on the old proposal is SPI0 CSn, not SPI0 TX. The five chip-selects below
+are ordinary GPIO outputs, independent of the peripheral's default CS pin.
 
 | Pico 2 GPIO | Function |
 |------------|----------|
-| GPIO0      | MISO / RX (SPI0) |
-| GPIO1      | MOSI / TX (SPI0) |
-| GPIO2      | SCLK (SPI0)   |
+| GPIO16     | MISO / RX (SPI0) |
+| GPIO19     | MOSI / TX (SPI0) |
+| GPIO18     | SCLK (SPI0)     |
 | GPIO3      | CS0 → board 0 |
 | GPIO4      | CS1 → board 1 |
 | GPIO5      | CS2 → board 2 |

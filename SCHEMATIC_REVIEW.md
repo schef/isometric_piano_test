@@ -281,6 +281,27 @@ be validated on the actual mechanism. ADC charge redistribution, cross-channel
 steps and available acquisition time must also be checked; scan-rate headroom
 alone does not prove 12-bit settling.
 
+**2026-12-11 desk check for the OH49E-S design:** TI SLAS605C §9.1 models
+channel-switching charge using a nominal 15 pF internal input capacitance.
+For a full-scale 2.5 V channel-to-channel step and an ideal 1 µF capacitor
+already at the new channel voltage, simple charge sharing predicts a
+37.5 µV step at the external capacitor (about 0.06 LSB at 12 bits). This is
+the estimated channel-node disturbance, not the ADC's residual conversion
+error. It omits effective capacitance under bias, capacitor ESR/ESL, routing,
+Hall output impedance and internal switch settling. TI §9.2.1 also cautions
+against treating a simple RC estimate as proof of conversion settling.
+There is no reason from this estimate alone to change the existing filter
+values before the placement trial.
+
+Place C4 (10 µF) directly at U1 REFP/REFM, with a short return to REFM;
+place C5, C6 and C7 by their REF5025 input, output and TRIM/NR pins
+respectively, and keep U1 supply bypass loops short. On the fabricated
+Keyboard12, check the first conversion after switching between channels at
+different voltages against a subsequent conversion of the same stable input
+at the intended timing. Separately check key-travel voltage range and timing
+through the filter on the supported 1.6 mm assembly. Measurements from the
+1.0 mm Fluxpad are reference data only.
+
 ### Protocol findings — PCB_DESIGN.md guidance corrected
 
 SLAS605C section 8.1 specifies that each frame begins on a **CS falling edge**,
